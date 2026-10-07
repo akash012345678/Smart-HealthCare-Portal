@@ -125,7 +125,11 @@ export const getMe = async (req, res) => {
 
 /* -------------------- 📝 UPDATE USER PROFILE -------------------- */
 export const updateProfile = async (req, res) => {
-  const { name, mobileNumber, specialty, experience, location, qualifications, bio, dob } = req.body;
+  const { 
+    name, mobileNumber, specialty, experience, location, 
+    qualifications, bio, dob, gender, bloodGroup,
+    height, weight, emergencyContact
+  } = req.body;
   try {
     let user = await User.findById(req.user.id);
     if (!user) {
@@ -137,6 +141,11 @@ export const updateProfile = async (req, res) => {
     if (mobileNumber) user.mobileNumber = mobileNumber;
     if (bio) user.bio = bio;
     if (dob) user.dob = dob;
+    if (gender) user.gender = gender;
+    if (bloodGroup) user.bloodGroup = bloodGroup;
+    if (height) user.height = height;
+    if (weight) user.weight = weight;
+    if (emergencyContact) user.emergencyContact = emergencyContact;
     
     // Handle image upload
     if (req.file) {

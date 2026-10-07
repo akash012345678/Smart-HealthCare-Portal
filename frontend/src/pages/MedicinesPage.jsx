@@ -4,16 +4,23 @@ import toast from 'react-hot-toast';
 import { useCart } from '../context/CartContext';
 import { Link } from 'react-router-dom';
 
-// Dummy data for category images.
+// Category images with reliable high-res medical imagery
 const categoryImages = {
-  'All': 'https://images.pexels.com/photos/1435904/pexels-photo-1435904.jpeg',
-  'Pain Relief': 'https://images.pexels.com/photos/5999828/pexels-photo-5999828.jpeg',
-  'Immunity': 'https://images.pexels.com/photos/7692340/pexels-photo-7692340.jpeg',
-  'Vitamins & Supplements': 'https://images.pexels.com/photos/4397840/pexels-photo-4397840.jpeg',
-  'Skin Care': 'https://images.pexels.com/photos/3762465/pexels-photo-3762465.jpeg',
-  'Heart Care': 'https://images.pexels.com/photos/4386466/pexels-photo-4386466.jpeg',
-  'Diabetes Essentials': 'https://images.pexels.com/photos/6620956/pexels-photo-6620956.jpeg',
-  'Baby Care': 'https://images.pexels.com/photos/3662843/pexels-photo-3662843.jpeg',
+  'All': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&auto=format&fit=crop&q=80',
+  'Antibiotic': 'https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=400&auto=format&fit=crop&q=80',
+  'Pain Relief & Fever': 'https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&auto=format&fit=crop&q=80',
+  'Pain Relief': 'https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&auto=format&fit=crop&q=80',
+  'Gastrointestinal': 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?w=400&auto=format&fit=crop&q=80',
+  'Cardiovascular': 'https://images.unsplash.com/photo-1576071804486-b8bc22106dbf?w=400&auto=format&fit=crop&q=80',
+  'Heart Care': 'https://images.unsplash.com/photo-1576071804486-b8bc22106dbf?w=400&auto=format&fit=crop&q=80',
+  'Diabetes Care': 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&auto=format&fit=crop&q=80',
+  'Diabetes Essentials': 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&auto=format&fit=crop&q=80',
+  'Respiratory & Allergy': 'https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=400&auto=format&fit=crop&q=80',
+  'Vitamins & Supplements': 'https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=400&auto=format&fit=crop&q=80',
+  'Dermatology': 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&auto=format&fit=crop&q=80',
+  'Skin Care': 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=400&auto=format&fit=crop&q=80',
+  'Immunity': 'https://images.unsplash.com/photo-1512069772995-ec65ed45afd6?w=400&auto=format&fit=crop&q=80',
+  'Baby Care': 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?w=400&auto=format&fit=crop&q=80'
 };
 
 // This is the card for a single product in the main grid
@@ -25,8 +32,16 @@ const ProductCard = ({ product }) => {
     <Link to={`/medicines/${product._id}`}>
       <div className="bg-white rounded-lg shadow p-4 flex flex-col justify-between text-center hover:shadow-xl transition-shadow">
         <div>
-          <div className="h-40 mb-4 bg-white rounded-md p-2 flex items-center justify-center">
-            <img src={product.imageUrl} alt={product.name} className="w-full h-full object-contain" />
+          <div className="h-40 mb-4 bg-slate-50 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+            <img 
+              src={product.imageUrl} 
+              alt={product.name} 
+              onError={(e) => {
+                e.target.onerror = null;
+                e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&auto=format&fit=crop&q=80';
+              }}
+              className="w-full h-full object-contain hover:scale-105 transition-transform" 
+            />
           </div>
           <h2 className="font-semibold text-md h-12">{product.name}</h2>
           <p className="text-sm text-gray-500 mb-2">{product.manufacturer}</p>
@@ -180,8 +195,16 @@ const MedicinesPage = () => {
                     : 'bg-white hover:shadow-lg hover:-translate-y-1'
                   }`}
               >
-                <div className="bg-slate-50 rounded-2xl h-24 w-24 mb-4 flex items-center justify-center overflow-hidden border border-slate-100 group-hover:scale-110 transition-transform duration-500">
-                  <img src={categoryImages[category] || 'https://via.placeholder.com/128'} alt={category} className="h-full w-full object-cover" />
+                <div className="bg-slate-50 rounded-2xl h-24 w-24 mb-4 flex items-center justify-center overflow-hidden border border-slate-100 group-hover:scale-110 transition-transform duration-500 shadow-sm">
+                  <img 
+                    src={categoryImages[category] || categoryImages['All']} 
+                    alt={category} 
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&auto=format&fit=crop&q=80';
+                    }}
+                    className="h-full w-full object-cover" 
+                  />
                 </div>
                 <h4 className="font-bold text-xs text-slate-700 uppercase tracking-wider">{category}</h4>
               </button>

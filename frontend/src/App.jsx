@@ -22,6 +22,8 @@ import ChatBot from './components/common/ChatBot';
 import AdminLoginPage from './pages/AdminLoginPage';
 import MedicalRecordsPage from './pages/MedicalRecordsPage';
 import ProfilePage from './pages/ProfilePage';
+import RegisterPage from './pages/RegisterPage';
+import LoginPage from './pages/LoginPage';
 
 // Import Contexts, Modals, and Layout
 import { AuthProvider } from './context/AuthContext';
@@ -68,7 +70,10 @@ function App() {
                   <Route path="/video-call/:roomId" element={<ProtectedRoute><VideoCallPage /></ProtectedRoute>} />
                   <Route path="/medical-records" element={<ProtectedRoute><MedicalRecordsPage /></ProtectedRoute>} />
                   <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-                  <Route path="/login" element={<Navigate to="/" replace />} />
+                  <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/signup" element={<RegisterPage />} />
+                  <Route path="/create-account" element={<RegisterPage />} />
+                  <Route path="/login" element={<LoginPage />} />
                 </Routes>
               </main>
               <Footer />

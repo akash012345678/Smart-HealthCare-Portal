@@ -19,6 +19,26 @@ const userSchema = new mongoose.Schema({
     default: 'patient'
   },
   profilePicture: { type: String }, // URL to profile image
+  
+  // ✅ Clinical / Personal details
+  gender: { 
+    type: String, 
+    enum: ['Male', 'Female', 'Other', 'Prefer not to say'] 
+  },
+  dob: { type: Date },
+  bloodGroup: { 
+    type: String, 
+    enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] 
+  },
+  bio: { type: String }, // General bio for both roles
+  
+  // ✅ Vitals / Physicals
+  height: { type: Number }, // in cm
+  weight: { type: Number }, // in kg
+  emergencyContact: {
+    name: { type: String },
+    phone: { type: String }
+  },
 
   // ✅ Doctor-specific fields
   specialty: { type: String }, // e.g., "Cardiologist"

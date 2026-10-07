@@ -25,6 +25,10 @@ const DoctorCard = ({ doctor }) => (
           <span className="text-xs">📍</span>
           <span className="text-xs font-bold text-slate-500 uppercase tracking-tight">{doctor.location}</span>
         </div>
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-indigo-50 rounded-xl border border-indigo-100">
+          <span className="text-xs">📅</span>
+          <span className="text-[9px] font-black text-indigo-600 uppercase tracking-tight">Daily: 09:00 AM - 05:00 PM</span>
+        </div>
       </div>
     </div>
 
@@ -48,7 +52,7 @@ const DoctorSearchResultsPage = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!location) return;
+    // We let it fetch even if location is empty to allow "Browse All" functionality
     const fetchDoctors = async () => {
       try {
         setLoading(true);
@@ -75,7 +79,11 @@ const DoctorSearchResultsPage = () => {
             <span>← BACK TO SEARCH</span>
           </Link>
           <h1 className="text-4xl font-extrabold text-slate-900 tracking-tight">
-            Specialists in <span className="text-gradient uppercase">{location}</span>
+            {location ? (
+              <>Specialists in <span className="text-gradient uppercase">{location}</span></>
+            ) : (
+              <span className="text-gradient uppercase">All Certified Specialists</span>
+            )}
           </h1>
           <p className="text-slate-500 font-medium mt-2">Found {doctors.length} world-class medical professionals ready to assist you.</p>
         </div>

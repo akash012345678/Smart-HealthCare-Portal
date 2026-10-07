@@ -54,9 +54,32 @@ const SymptomCheckerPage = () => {
               value={symptoms}
               onChange={(e) => setSymptoms(e.target.value)}
               placeholder="Example: 'Sudden onset of persistent localized pain in the lower right abdomen, accompanied by nausea and mild pyrexia...'"
-              className="w-full p-6 bg-slate-50 border border-slate-100 rounded-3xl h-48 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 placeholder:text-slate-300 resize-none shadow-inner"
+              className="w-full p-6 bg-slate-50 border border-slate-100 rounded-3xl h-44 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 placeholder:text-slate-300 resize-none shadow-inner"
               required
             />
+
+            {/* Quick Sample Prompts */}
+            <div className="mt-4">
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Or try a sample prompt:</p>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { label: "🤕 Migraine & Nausea", text: "Severe throbbing headache on the right side of my head, accompanied by nausea and extreme sensitivity to bright light and sound for the past 2 days." },
+                  { label: "🤒 Flu & Fever", text: "High fever (102°F), dry cough, sore throat, severe body aches, and fatigue lasting for 3 days." },
+                  { label: "⚡ Abdominal Pain", text: "Sudden sharp pain in the lower right abdomen that intensifies when moving or coughing, accompanied by mild nausea." },
+                  { label: "🫀 Chest Discomfort", text: "Mild tightness in the center of the chest during fast walking, along with occasional palpitations and shortness of breath." },
+                  { label: "🧴 Itchy Skin Rash", text: "Red itchy rash with dry, scaly circular patches on both arms and neck for the past one week." }
+                ].map((sample, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSymptoms(sample.text)}
+                    className="text-xs px-3 py-1.5 bg-slate-100 hover:bg-indigo-50 hover:text-indigo-600 rounded-full font-semibold text-slate-600 transition-all border border-slate-200/60"
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="mt-8 flex flex-col md:flex-row items-center gap-6">
               <button

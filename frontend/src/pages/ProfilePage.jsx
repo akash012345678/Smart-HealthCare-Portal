@@ -171,6 +171,69 @@ const ProfilePage = () => {
                                 />
                             </div>
 
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Date of Birth</label>
+                                <input 
+                                  type="date" 
+                                  name="dob" 
+                                  value={formData.dob ? formData.dob.split('T')[0] : ''} 
+                                  onChange={handleChange}
+                                  disabled={!isEditing}
+                                  className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700"
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Gender</label>
+                                <select 
+                                  name="gender" 
+                                  value={formData.gender || ''} 
+                                  onChange={handleChange}
+                                  disabled={!isEditing}
+                                  className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1em_1em]"
+                                  style={{backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`}}
+                                >
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
+                                </select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Blood Group</label>
+                                <select 
+                                  name="bloodGroup" 
+                                  value={formData.bloodGroup || ''} 
+                                  onChange={handleChange}
+                                  disabled={!isEditing}
+                                  className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 appearance-none bg-no-repeat bg-[right_1.25rem_center] bg-[length:1em_1em]"
+                                  style={{backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`}}
+                                >
+                                    <option value="">Select Blood Group</option>
+                                    {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(group => (
+                                        <option key={group} value={group}>{group}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Biography Field (Visible for both but labeled slightly differently) */}
+                            <div className="col-span-full space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">
+                                    {role === 'doctor' ? 'Professional Biography' : 'Medical Personal Background'}
+                                </label>
+                                <textarea 
+                                    name="bio" 
+                                    rows="4"
+                                    value={formData.bio || ''} 
+                                    onChange={handleChange}
+                                    disabled={!isEditing}
+                                    placeholder={role === 'doctor' ? "Talk briefly about your professional journey..." : "Mention your chronic conditions, allergies, or previous surgeries..."}
+                                    className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 resize-none shadow-inner"
+                                />
+                            </div>
+
                             {/* Doctor Specific Fields */}
                             {role === 'doctor' && (
                                 <>
@@ -211,19 +274,6 @@ const ProfilePage = () => {
                                     </div>
 
                                     <div className="col-span-full space-y-2">
-                                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Clinical Biography</label>
-                                        <textarea 
-                                          name="bio" 
-                                          rows="4"
-                                          value={formData.bio || ''} 
-                                          onChange={handleChange}
-                                          disabled={!isEditing}
-                                          placeholder="Talk briefly about your professional journey..."
-                                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 resize-none"
-                                        />
-                                    </div>
-
-                                    <div className="col-span-full space-y-2">
                                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Qualifications / Degrees</label>
                                         <textarea 
                                           name="qualifications" 
@@ -231,7 +281,7 @@ const ProfilePage = () => {
                                           value={formData.qualifications || ''} 
                                           onChange={handleChange}
                                           disabled={!isEditing}
-                                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 resize-none"
+                                          className="w-full px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all disabled:opacity-60 font-medium text-slate-700 resize-none shadow-inner"
                                         />
                                     </div>
                                 </>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
@@ -12,12 +12,45 @@ const BookingPage = () => {
     age: '',
     gender: '',
     notes: '',
+    appointmentDate: new Date().toISOString().split('T')[0],
+    timeSlot: ''
   });
+  const [busySlots, setBusySlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+
+  // Typical shift: 9:00 AM to 5:00 PM (hourly)
+  const allSlots = [
+    "09:00 AM", "10:00 AM", "11:00 AM", "12:00 PM", 
+    "02:00 PM", "03:00 PM", "04:00 PM", "05:00 PM"
+  ];
+
+  useEffect(() => {
+    if (formData.appointmentDate) {
+      fetchBusySlots();
+    }
+  }, [formData.appointmentDate]);
+
+  const fetchBusySlots = async () => {
+    try {
+      setLoadingSlots(true);
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/consultations/busy-slots/${doctorId}/${formData.appointmentDate}`);
+      setBusySlots(res.data);
+    } catch (error) {
+      console.error("Failed to fetch busy slots", error);
+    } finally {
+      setLoadingSlots(false);
+    }
+  };
 
   const onChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleBooking = async (e) => {
     e.preventDefault();
+    if (!formData.timeSlot) {
+      toast.error("Please select a time slot.");
+      return;
+    }
+
     const token = localStorage.getItem('token');
     if (!token) {
       toast.error("Please log in to book an appointment.");
@@ -37,13 +70,13 @@ const BookingPage = () => {
       toast.success('Appointment booked successfully!');
       navigate('/dashboard');
     } catch (error) {
-      toast.error('Failed to book appointment.');
+      toast.error(error.response?.data?.message || 'Failed to book appointment.');
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-50/50 pt-32 pb-24">
-      <div className="container mx-auto px-6 max-w-4xl">
+      <div className="container mx-auto px-6 max-w-5xl">
         <div className="grid lg:grid-cols-5 gap-12 items-start">
 
           <div className="lg:col-span-3">
@@ -56,6 +89,74 @@ const BookingPage = () => {
 
               <form onSubmit={handleBooking} className="space-y-8">
                 <div className="grid md:grid-cols-2 gap-8">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Choose Date</label>
+                        <input
+                        type="date"
+                        name="appointmentDate"
+                        min={new Date().toISOString().split('T')[0]}
+                        value={formData.appointmentDate}
+                        onChange={onChange}
+                        required
+                        className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 h-[60px]"
+                        />
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Biological Gender</label>
+                        <select
+                        name="gender"
+                        value={formData.gender}
+                        onChange={onChange}
+                        required
+                        className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 h-[60px]"
+                        >
+                        <option value="" disabled>Select Matrix</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Select Available Time Slot</label>
+                    {loadingSlots ? (
+                        <div className="flex items-center gap-3 p-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <div className="animate-spin h-4 w-4 border-2 border-indigo-500 border-t-transparent rounded-full"></div>
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Verifying Slots...</span>
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {allSlots.map(slot => {
+                                const isBusy = busySlots.includes(slot);
+                                return (
+                                    <button
+                                        key={slot}
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => setFormData({...formData, timeSlot: slot})}
+                                        className={`p-3 rounded-xl border text-[10px] font-black transition-all ${
+                                            formData.timeSlot === slot 
+                                            ? 'bg-indigo-600 border-indigo-600 text-white shadow-lg shadow-indigo-200' 
+                                            : isBusy 
+                                            ? 'bg-slate-100 border-slate-100 text-slate-400 cursor-not-allowed opacity-50'
+                                            : 'bg-white border-slate-200 text-slate-600 hover:border-indigo-600 hover:text-indigo-600'
+                                        }`}
+                                    >
+                                        {slot}
+                                        {isBusy && <span className="block text-[8px] opacity-60">TAKEN</span>}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    )}
+                </div>
+
+                <div className="grid md:grid-cols-3 gap-8">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Secure Contact</label>
                     <input
@@ -63,69 +164,52 @@ const BookingPage = () => {
                       name="contactNumber"
                       value={formData.contactNumber}
                       onChange={onChange}
-                      placeholder="+91 XXXXX XXXXX"
+                      placeholder="+91 XXXXX"
                       required
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Clinical Region</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">City</label>
                     <input
                       type="text"
                       name="city"
                       value={formData.city}
                       onChange={onChange}
-                      placeholder="Enter Residential City"
+                      placeholder="City"
                       required
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700"
                     />
                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-8">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Patient Age</label>
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Age</label>
                     <input
                       type="number"
                       name="age"
                       value={formData.age}
                       onChange={onChange}
-                      placeholder="Years"
+                      placeholder="Age"
                       required
                       className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Biological Gender</label>
-                    <select
-                      name="gender"
-                      value={formData.gender}
-                      onChange={onChange}
-                      required
-                      className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700"
-                    >
-                      <option value="" disabled>Select Matrix</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Clinical Notes (Optional)</label>
+                  <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Clinical Notes</label>
                   <textarea
                     name="notes"
                     value={formData.notes}
                     onChange={onChange}
-                    placeholder="Briefly describe your manifestation..."
-                    className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl h-32 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 resize-none shadow-inner"
+                    placeholder="Describe symptoms..."
+                    className="w-full p-4 bg-slate-50 border border-slate-100 rounded-2xl h-24 focus:ring-2 focus:ring-indigo-500 outline-none transition-all font-medium text-slate-700 resize-none shadow-inner"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full btn-premium py-5 font-black tracking-widest bg-gradient-to-r from-indigo-500 to-cyan-500 shadow-xl shadow-indigo-100 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3"
+                  disabled={!formData.timeSlot}
+                  className="w-full btn-premium py-5 font-black tracking-widest bg-gradient-to-r from-indigo-500 to-cyan-500 shadow-xl shadow-indigo-100 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-3 disabled:opacity-50 disabled:hover:scale-100"
                 >
                   <span>🔐</span>
                   <span>Confirm and Secure Slot</span>

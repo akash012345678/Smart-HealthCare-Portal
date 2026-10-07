@@ -18,12 +18,17 @@ export const ModalProvider = ({ children }) => {
     openLoginModal();
   };
 
+  const switchToRegister = () => {
+    closeLoginModal();
+    openRegisterModal();
+  };
+
   return (
     <ModalContext.Provider value={{ 
       isLoginModalOpen, isRegisterModalOpen,
       openLoginModal, closeLoginModal,
       openRegisterModal, closeRegisterModal,
-      switchToLogin
+      switchToLogin, switchToRegister
     }}>
       {children}
     </ModalContext.Provider>

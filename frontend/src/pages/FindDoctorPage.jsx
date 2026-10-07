@@ -1,10 +1,60 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+
+// A single Doctor Card component for the list
+const DoctorCard = ({ doctor }) => (
+  <div className="card-premium group hover:border-indigo-100 bg-white transition-all duration-500 shadow-xl shadow-slate-200/40 p-6 flex flex-col md:flex-row items-center gap-8 mb-6 animate-in fade-in slide-in-from-bottom-4">
+    <div className="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center text-4xl shadow-inner group-hover:bg-indigo-600 group-hover:text-white transition-all flex-shrink-0">
+      👨‍⚕️
+    </div>
+
+    <div className="flex-grow text-center md:text-left">
+      <div className="flex flex-col md:flex-row md:items-center gap-2 mb-1">
+        <h2 className="text-xl font-black text-slate-900 tracking-tight group-hover:text-indigo-600 transition-colors">{doctor.name}</h2>
+        <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest border border-emerald-100 w-fit mx-auto md:mx-0">Verified</span>
+      </div>
+      <p className="text-indigo-600 font-black uppercase tracking-widest text-[9px] mb-3">{doctor.specialty} • {doctor.experience}Y Exp</p>
+      
+      <div className="flex items-center justify-center md:justify-start gap-2 text-slate-400">
+        <span className="text-xs">📍</span>
+        <span className="text-[10px] font-bold uppercase tracking-tight">{doctor.location}</span>
+      </div>
+    </div>
+
+    <div className="min-w-[160px]">
+      <Link
+        to={`/book-appointment/${doctor._id}`}
+        className="btn-premium w-full block py-4 text-[10px] font-black tracking-widest text-center shadow-lg shadow-indigo-100 group-hover:scale-[1.02] transition-transform"
+      >
+        VIEW SLOTS
+      </Link>
+    </div>
+  </div>
+);
 
 const FindDoctorPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const searchInputRef = useRef(null);
+
+  useEffect(() => {
+    fetchFeaturedDoctors();
+  }, []);
+
+  const fetchFeaturedDoctors = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/doctors/search`);
+      setDoctors(res.data);
+    } catch (error) {
+      console.error("Failed to fetch doctors", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -49,42 +99,30 @@ const FindDoctorPage = () => {
           </form>
         </div>
 
-        {/* Feature Cards Section */}
-        <div className="grid max-w-5xl gap-8 mx-auto md:grid-cols-3 pb-24">
-          {[
-            {
-              title: 'Instant Link',
-              desc: 'Video link in < 60s',
-              icon: '📲',
-              to: '/video-call/lobby'
-            },
-            {
-              title: 'Regional Search',
-              desc: 'Confirmed clinical slots',
-              icon: '📍',
-              action: () => searchInputRef.current.focus()
-            },
-            {
-              title: 'Advanced Surgeries',
-              desc: 'Certified surgery centers',
-              icon: '🏥',
-              to: '/surgeries'
-            }
-          ].map((feature, i) => (
-            feature.to ? (
-              <Link key={i} to={feature.to} className="card-premium group hover:border-indigo-100 bg-white transition-all duration-500 shadow-xl shadow-slate-200/40 text-center">
-                <div className="text-4xl mb-6 group-hover:scale-110 transition-transform">{feature.icon}</div>
-                <h3 className="text-xl font-black text-slate-900 tracking-tight">{feature.title}</h3>
-                <p className="mt-2 text-slate-400 font-bold uppercase tracking-widest text-[10px]">{feature.desc}</p>
-              </Link>
-            ) : (
-              <button key={i} onClick={feature.action} className="card-premium group hover:border-indigo-100 bg-white transition-all duration-500 shadow-xl shadow-slate-200/40 text-center">
-                <div className="text-4xl mb-6 group-hover:scale-110 transition-transform">{feature.icon}</div>
-                <h3 className="text-xl font-black text-slate-900 tracking-tight">{feature.title}</h3>
-                <p className="mt-2 text-slate-400 font-bold uppercase tracking-widest text-[10px]">{feature.desc}</p>
-              </button>
-            )
-          ))}
+        {/* Featured Doctors Section */}
+        <div className="mb-24">
+          <div className="flex items-center justify-between mb-10">
+            <div>
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Top Rated Specialists</h2>
+              <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px] mt-1">Ready for consultations</p>
+            </div>
+            <Link to="/doctors/search?location=" className="text-[10px] font-black text-indigo-600 uppercase tracking-widest hover:underline underline-offset-4">
+              View All Specialists →
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="flex flex-col items-center justify-center py-20 bg-white/50 rounded-[40px] border border-dashed border-slate-200">
+               <div className="animate-spin h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full mb-4"></div>
+               <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Retrieving Medical Directory...</p>
+            </div>
+          ) : (
+            <div className="grid lg:grid-cols-2 gap-6">
+              {doctors.slice(0, 4).map(doc => (
+                <DoctorCard key={doc._id} doctor={doc} />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

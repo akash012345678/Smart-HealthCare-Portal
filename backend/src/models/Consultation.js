@@ -17,6 +17,8 @@ const consultationSchema = new mongoose.Schema({
   surgery: { type: mongoose.Schema.Types.ObjectId, ref: 'Surgery' }, // Not required for general booking
 
   // --- Consultation Meta ---
+  appointmentDate: { type: String, required: true }, // Format: YYYY-MM-DD
+  timeSlot: { type: String, required: true },        // e.g., "10:00 AM"
   date: { type: Date, default: Date.now },          
   status: { 
     type: String, 

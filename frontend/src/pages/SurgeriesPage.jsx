@@ -102,9 +102,13 @@ const SurgeriesPage = () => {
                     <div className="w-24 h-24 bg-white rounded-3xl p-4 flex items-center justify-center mb-4 shadow-sm group-hover:shadow-xl group-hover:scale-110 transition-all duration-700 relative overflow-hidden">
                       <div className="absolute inset-0 bg-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                       <img
-                        src={surgeryIcons[surgery.name] || 'https://via.placeholder.com/80'}
+                        src={surgery.image || surgeryIcons[surgery.name] || 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=300&auto=format&fit=crop&q=80'}
                         alt={surgery.name}
-                        className="w-full h-full object-contain relative z-10"
+                        onError={(e) => {
+                          e.target.onerror = null;
+                          e.target.src = 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=300&auto=format&fit=crop&q=80';
+                        }}
+                        className="w-full h-full object-cover rounded-2xl relative z-10"
                       />
                     </div>
                     <span className="text-xs font-black text-slate-900 uppercase tracking-tighter text-center group-hover:text-indigo-600 transition-colors">{surgery.name}</span>

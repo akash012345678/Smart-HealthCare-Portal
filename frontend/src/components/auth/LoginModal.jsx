@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { GoogleLogin } from '@react-oauth/google';
 
 const LoginModal = () => {
-  const { isLoginModalOpen, closeLoginModal } = useModal();
+  const { isLoginModalOpen, closeLoginModal, openRegisterModal, switchToRegister } = useModal();
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -154,7 +154,7 @@ const LoginModal = () => {
             <p className="text-center text-slate-500 text-sm font-medium pt-4">
               Don't have an account? {' '}
               <button
-                onClick={() => { closeLoginModal(); openRegisterModal(); }}
+                onClick={switchToRegister}
                 className="text-indigo-600 font-bold hover:underline"
               >
                 Create Account

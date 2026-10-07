@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "dev": "nodemon --env-file=.env src/server.js"
+    "dev": "nodemon --env-file=.env src/server.js",
+    "seed:users": "node --env-file=.env src/utils/seedUsers.js",
+    "seed:all": "node --env-file=.env src/utils/seedAll.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

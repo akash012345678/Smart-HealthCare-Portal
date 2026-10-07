@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
+import { useAuth } from '../context/AuthContext';
 
 const DoctorDashboardPage = () => {
   const { user } = useAuth();
@@ -82,11 +83,11 @@ const DoctorDashboardPage = () => {
           </div>
           <div className="flex items-center space-x-4 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
             <div className="w-12 h-12 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl">
-              {user.name ? user.name.charAt(0) : '👨‍⚕️'}
+              {user?.name ? user.name.charAt(0) : '👨‍⚕️'}
             </div>
             <div className="pr-4">
-              <p className="text-sm font-bold text-slate-900">{user.name || 'Doctor'}</p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase">{user.specialty || 'General Physician'}</p>
+              <p className="text-sm font-bold text-slate-900">{user?.name || 'Doctor'}</p>
+              <p className="text-[10px] font-bold text-slate-400 uppercase">{user?.specialty || 'General Physician'}</p>
             </div>
           </div>
         </div>
@@ -121,11 +122,11 @@ const DoctorDashboardPage = () => {
                         <td className="px-6 py-6">
                           <div className="flex items-center space-x-3">
                             <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500">
-                              {appt.patientName.charAt(0)}
+                              {(appt.patientName || appt.patient?.name || 'P').charAt(0)}
                             </div>
                             <div>
-                              <p className="font-bold text-slate-900">{appt.patientName}</p>
-                              <p className="text-xs text-slate-500 font-medium">{appt.contactNumber}</p>
+                              <p className="font-bold text-slate-900">{appt.patientName || appt.patient?.name || 'Patient'}</p>
+                              <p className="text-xs text-slate-500 font-medium">{appt.contactNumber || appt.patient?.email || ''}</p>
                             </div>
                           </div>
                         </td>
